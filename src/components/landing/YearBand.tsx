@@ -1,11 +1,12 @@
 import mustard from '../../assets/img/textures/mustard.jpg'
 import { config } from '../../config'
-import { plural } from '../../lib/format'
+import { useLocale } from '../../i18n/hooks'
 import { useCountdown } from '../../lib/useCountdown'
 import { Eyebrow } from '../ui'
 
 /** Блок 2027 на горчичной фактуре + таймер до Нового года */
 export function YearBand() {
+  const { t } = useLocale()
   return (
     <section
       aria-labelledby="band-title"
@@ -20,11 +21,11 @@ export function YearBand() {
           2027
         </span>
         <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-3">
-          <Eyebrow ink>год Огненной Козы</Eyebrow>
+          <Eyebrow ink>{t('band.eyebrow')}</Eyebrow>
           <h2 id="band-title" className="text-[clamp(26px,3vw,40px)] leading-[1.12] font-extrabold">
-            Встречайте год Козы со своей козочкой
+            {t('band.title')}
           </h2>
-          <p className="text-[18px] leading-[1.6]">Восточный Новый год наступает 6 февраля — козочка успеет и к нему.</p>
+          <p className="text-[18px] leading-[1.6]">{t('band.note')}</p>
           <Timer />
         </div>
       </div>
@@ -35,22 +36,23 @@ export function YearBand() {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 function Timer() {
+  const { t } = useLocale()
   const { days, hours, minutes, seconds, done } = useCountdown(config.newYearAt)
 
   if (done) {
-    return <p className="mt-2 text-[24px] font-extrabold text-cherry">С Новым годом Козы!</p>
+    return <p className="mt-2 text-[24px] font-extrabold text-cherry">{t('timer.done')}</p>
   }
 
   const cells = [
-    { value: String(days), label: plural(days, 'день', 'дня', 'дней') },
-    { value: pad(hours), label: plural(hours, 'час', 'часа', 'часов') },
-    { value: pad(minutes), label: plural(minutes, 'минута', 'минуты', 'минут') },
-    { value: pad(seconds), label: plural(seconds, 'секунда', 'секунды', 'секунд') },
+    { value: String(days), label: t('timer.days', { count: days }) },
+    { value: pad(hours), label: t('timer.hours', { count: hours }) },
+    { value: pad(minutes), label: t('timer.minutes', { count: minutes }) },
+    { value: pad(seconds), label: t('timer.seconds', { count: seconds }) },
   ]
 
   return (
-    <div role="timer" aria-label="До Нового года" className="mt-2 flex flex-col gap-2.5">
-      <Eyebrow ink>до Нового года</Eyebrow>
+    <div role="timer" aria-label={t('timer.label')} className="mt-2 flex flex-col gap-2.5">
+      <Eyebrow ink>{t('timer.label')}</Eyebrow>
       <div className="grid grid-cols-[repeat(4,minmax(0,96px))] gap-2.5 max-sm:grid-cols-4 max-sm:gap-1.5">
         {cells.map((c, i) => (
           <div

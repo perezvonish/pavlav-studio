@@ -2,26 +2,19 @@
 
 export type GoatId = 'b' | 'm' | 's'
 
+/** Имена и описания козочек — в переводах: src/i18n/locales/*.ts → goats.items.<id> */
 export interface Goat {
   /** Используется в deep link: ?start=preorder_b1_m0_s2 */
   id: GoatId
-  name: string
-  /** Винительный падеж — для подписей кнопок «Убрать Черничку» */
-  nameAcc: string
-  description: string
   /** Фото 4:5; пока нет — показывается заглушка */
   photo?: string
 }
 
-const goats: Goat[] = [
-  { id: 'b', name: 'Черничка', nameAcc: 'Черничку', description: '[Короткое описание: костюм, характер, рост]' },
-  { id: 'm', name: 'Матча', nameAcc: 'Матчу', description: '[Короткое описание: костюм, характер, рост]' },
-  { id: 's', name: 'Клубничка', nameAcc: 'Клубничку', description: '[Короткое описание: костюм, характер, рост]' },
-]
+const goats: Goat[] = [{ id: 'b' }, { id: 'm' }, { id: 's' }]
 
 export const config = {
   // true — сайт закрыт: на любой странице показывается только заглушка «Скоро открытие»
-  comingSoon: true,
+  comingSoon: false,
 
   botUsername: 'pavlav_studio_bot', // Telegram-бот для предзаказа (без @)
   channelUsername: 'pavlav_studio', // Telegram-канал (без @)

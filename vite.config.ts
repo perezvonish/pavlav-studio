@@ -22,4 +22,8 @@ function comingSoonMeta(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), comingSoonMeta()],
+  // При true сборщик вырезает ветку с лендингом в src/main.tsx
+  define: {
+    __COMING_SOON__: JSON.stringify(config.comingSoon),
+  },
 })

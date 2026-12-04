@@ -1,28 +1,27 @@
 import { config, handles, links, type Goat, type GoatId } from '../../config'
-import { cn, money, plural } from '../../lib/format'
-import { TelegramIcon } from '../icons'
+import { useLocale } from '../../i18n/hooks'
+import { cn } from '../../lib/format'
 import { tintClass } from '../../lib/tints'
+import { TelegramIcon } from '../icons'
 import { Button, Eyebrow, SectionTitle } from '../ui'
 
 export type Order = Record<GoatId, number>
 
-const prepayPercent = `${Math.round(config.prepaymentShare * 100)}%`
+const percent = `${Math.round(config.prepaymentShare * 100)}%`
 
 export function Preorder({ order, onChange }: { order: Order; onChange: (id: GoatId, qty: number) => void }) {
+  const { t } = useLocale()
   return (
     <section id="predzakaz" aria-labelledby="preorder-title" className="bg-cream-light">
       <div className="container-page flex flex-wrap gap-[clamp(32px,5vw,72px)] py-[clamp(48px,5.5vw,80px)]">
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-[18px]">
-          <Eyebrow>предзаказ</Eyebrow>
-          <SectionTitle id="preorder-title">Забронируйте козочку заранее</SectionTitle>
-          <p className="text-[18px] leading-[1.6]">
-            Выберите козочек и количество — кнопка откроет Telegram. Там наш бот уточнит имя, город и способ доставки и
-            закрепит предзаказ за вами.
-          </p>
+          <Eyebrow>{t('preorder.eyebrow')}</Eyebrow>
+          <SectionTitle id="preorder-title">{t('preorder.title')}</SectionTitle>
+          <p className="text-[18px] leading-[1.6]">{t('preorder.lead')}</p>
           <ol className="mt-2 list-decimal pl-[22px] text-[17px] leading-[1.9] text-ink-muted">
-            <li>Выберите козочек</li>
-            <li>Нажмите «Продолжить в Telegram»</li>
-            <li>Ответьте боту на пару вопросов и внесите предоплату</li>
+            <li>{t('preorder.step1')}</li>
+            <li>{t('preorder.step2')}</li>
+            <li>{t('preorder.step3')}</li>
           </ol>
           <Facts />
         </div>
@@ -33,16 +32,17 @@ export function Preorder({ order, onChange }: { order: Order; onChange: (id: Goa
 }
 
 function Facts() {
+  const { t, num } = useLocale()
   const facts = [
-    { value: money(config.pricePerGoat).replace(' сум', ''), label: 'сум за козочку' },
-    { value: prepayPercent, label: 'предоплата' },
-    { value: config.makingDays, label: 'дней на изготовление' },
+    { value: num(config.pricePerGoat), label: t('preorder.factPrice') },
+    { value: percent, label: t('preorder.factPrepay') },
+    { value: config.makingDays, label: t('preorder.factDays') },
   ]
   return (
     <dl className="mt-3 grid grid-cols-3 border-y border-line">
       {facts.map((f, i) => (
         <div
-          key={f.label}
+          key={i}
           className={cn(
             'flex flex-col gap-1 py-[18px]',
             i === 0 ? 'pl-0' : 'border-l border-line pl-3 max-sm:pl-2',
@@ -60,6 +60,7 @@ function Facts() {
 }
 
 function OrderForm({ order, onChange }: { order: Order; onChange: (id: GoatId, qty: number) => void }) {
+  const { t, money } = useLocale()
   const count = config.goats.reduce((n, g) => n + order[g.id], 0)
   const total = count * config.pricePerGoat
 
@@ -74,34 +75,33 @@ function OrderForm({ order, onChange }: { order: Order; onChange: (id: GoatId, q
       className="flex min-w-0 flex-[1_1_460px] flex-col gap-3.5 rounded-[20px] bg-cream p-[clamp(20px,3vw,40px)]"
     >
       <fieldset className="m-0 flex flex-col gap-3.5 border-0 p-0">
-        <legend className="sr-only">Выберите козочек и количество</legend>
+        <legend className="sr-only">{t('preorder.legend')}</legend>
         {config.goats.map((g) => (
           <FormRow key={g.id} goat={g} qty={order[g.id]} onChange={(n) => onChange(g.id, n)} />
         ))}
       </fieldset>
 
       <div className="flex flex-col gap-2 px-1 pt-2">
-        <SummaryRow label="Выбрано" value={`${count} ${plural(count, 'козочка', 'козочки', 'козочек')}`} />
-        <SummaryRow label="Сумма" value={money(total)} />
-        <SummaryRow total label={`Предоплата ${prepayPercent}`} value={money(total * config.prepaymentShare)} />
+        <SummaryRow label={t('preorder.selected')} value={t('preorder.count', { count })} />
+        <SummaryRow label={t('preorder.total')} value={money(total)} />
+        <SummaryRow total label={t('preorder.prepay', { percent })} value={money(total * config.prepaymentShare)} />
       </div>
 
       {count > 0 ? (
         <Button block href={`${links.bot}?start=${payload}`} target="_blank" rel="noopener">
           <TelegramIcon size={22} />
-          Продолжить в Telegram
+          {t('preorder.cta')}
         </Button>
       ) : (
         <div
           role="status"
           className="flex min-h-14 items-center justify-center rounded-full bg-disabled px-6 text-center text-[17px] font-bold text-ink-muted"
         >
-          Добавьте хотя бы одну козочку
+          {t('preorder.empty')}
         </div>
       )}
       <p className="text-center text-[14px] leading-[1.5] text-ink-muted">
-        Откроется чат с ботом @{handles.bot} — там оформим предоплату {prepayPercent}. Изготовление {config.makingDays}{' '}
-        дней.
+        {t('preorder.note', { bot: handles.bot, percent, days: config.makingDays })}
       </p>
     </form>
   )
@@ -111,6 +111,8 @@ const stepBtn =
   'inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-2 text-[22px] leading-none font-bold disabled:cursor-default disabled:opacity-40 max-sm:size-10'
 
 function FormRow({ goat, qty, onChange }: { goat: Goat; qty: number; onChange: (n: number) => void }) {
+  const { t, money } = useLocale()
+  const nameAcc = t(`goats.items.${goat.id}.nameAcc`)
   return (
     <div
       className={cn(
@@ -123,7 +125,7 @@ function FormRow({ goat, qty, onChange }: { goat: Goat; qty: number; onChange: (
         className={cn('size-12 flex-none rounded-full border-2 border-dashed max-sm:hidden', tintClass[goat.id])}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <b className="text-[19px] font-extrabold max-sm:text-[17px]">{goat.name}</b>
+        <b className="text-[19px] font-extrabold max-sm:text-[17px]">{t(`goats.items.${goat.id}.name`)}</b>
         <span className="text-[14px] text-ink-muted">{money(config.pricePerGoat)}</span>
       </div>
       <div className="flex flex-none items-center gap-1.5">
@@ -131,7 +133,7 @@ function FormRow({ goat, qty, onChange }: { goat: Goat; qty: number; onChange: (
           type="button"
           className={cn(stepBtn, 'border-line-strong bg-transparent text-ink')}
           disabled={qty === 0}
-          aria-label={`Убрать ${goat.nameAcc}`}
+          aria-label={t('preorder.remove', { name: nameAcc })}
           onClick={() => onChange(qty - 1)}
         >
           −
@@ -143,7 +145,7 @@ function FormRow({ goat, qty, onChange }: { goat: Goat; qty: number; onChange: (
           type="button"
           className={cn(stepBtn, 'border-cherry bg-cherry text-cream')}
           disabled={qty >= config.maxPerGoat}
-          aria-label={`Добавить ${goat.nameAcc}`}
+          aria-label={t('preorder.add', { name: nameAcc })}
           onClick={() => onChange(qty + 1)}
         >
           +

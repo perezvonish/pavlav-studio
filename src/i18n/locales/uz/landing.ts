@@ -1,0 +1,105 @@
+// Узбекский, новый латинский алфавит 2026 года — см. ./base.ts
+import type { LandingDictionary } from '../../types'
+
+const landing: LandingDictionary = {
+  meta: {
+    title: 'Pavlav Studio — 2027-yil Eçki yiliga qölda yasalgan eçkiçalar',
+    description:
+      'Iplardan qölda yasalgan, betakror liboslardagi eçkiçalar — Çerniçka, Matça va Klubniçka. 2027-yil Eçki yili uçun oldindan buyurtma.',
+  },
+  header: {
+    cta: 'Buyurtma',
+  },
+  hero: {
+    eyebrow: 'Eçki yili 2027 · oldindan buyurtma oçiq',
+    title: 'Eçki yiliga qölda yasalgan eçkiçalar',
+    lead: 'Kiçkina teatrimizning uç artisti — Çerniçka, Matça va Klubniçka. Har biri iplardan qölda, betakror libosda yasalgan. Oilangizda qoladigan yil tumori.',
+    cta: 'Oldindan buyurtma beriş',
+    link: 'Eçkiçalarni köriş',
+    photoAlt: 'Çerniçka, Matça va Klubniçka',
+    photoPlaceholder: 'uçta eçkiçaning surati',
+    stampTop: '',
+    stampBottom: 'yil ramzi',
+  },
+  band: {
+    eyebrow: 'Olovli Eçki yili',
+    title: 'Eçki yilini öz eçkiçangiz bilan kutib oling',
+    note: 'Şarq Yangi yili 6-fevralda keladi — eçkiça unga ham ulguradi.',
+  },
+  timer: {
+    label: 'Yangi yilgaça',
+    done: 'Eçki yili muborak!',
+    days_one: 'kun',
+    days_other: 'kun',
+    hours_one: 'soat',
+    hours_other: 'soat',
+    minutes_one: 'daqiqa',
+    minutes_other: 'daqiqa',
+    seconds_one: 'soniya',
+    seconds_other: 'soniya',
+  },
+  goats: {
+    eyebrow: 'birinçi kolleksiya',
+    title: 'Tanişing',
+    photoPlaceholder: 'surat: {{name}}',
+    ready: '{{days}} kunda tayyor',
+    reserve: 'Bron qiliş',
+    items: {
+      b: {
+        name: 'Çerniçka',
+        nameAcc: 'Çerniçkani',
+        description: '[Qisqa tavsif: libos, xarakter, böyi]',
+      },
+      m: {
+        name: 'Matça',
+        nameAcc: 'Matçani',
+        description: '[Qisqa tavsif: libos, xarakter, böyi]',
+      },
+      s: {
+        name: 'Klubniçka',
+        nameAcc: 'Klubniçkani',
+        description: '[Qisqa tavsif: libos, xarakter, böyi]',
+      },
+    },
+  },
+  preorder: {
+    eyebrow: 'oldindan buyurtma',
+    title: 'Eçkiçani oldindan bron qiling',
+    lead: 'Eçkiçalar va ularning sonini tanlang — tugma Telegramni oçadi. U yerda botimiz ismingiz, şahringiz va yetkazib beriş usulini aniqlab, buyurtmani siz uçun band qiladi.',
+    step1: 'Eçkiçalarni tanlang',
+    step2: '«Telegramda davom etiş» tugmasini bosing',
+    step3: 'Botning bir neçta savoliga javob bering va oldindan tölovni amalga oşiring',
+    factPrice: 'söm — bitta eçkiça',
+    factPrepay: 'oldindan tölov',
+    factDays: 'kunda tayyorlanadi',
+    legend: 'Eçkiçalar va ularning sonini tanlang',
+    remove: '{{name}} olib taşlaş',
+    add: '{{name}} qöşiş',
+    selected: 'Tanlandi',
+    count_one: '{{count}} ta eçkiça',
+    count_other: '{{count}} ta eçkiça',
+    total: 'Summa',
+    prepay: 'Oldindan tölov {{percent}}',
+    cta: 'Telegramda davom etiş',
+    empty: 'Kamida bitta eçkiça qöşing',
+    note: '@{{bot}} boti bilan çat oçiladi — u yerda {{percent}} oldindan tölovni rasmiylaştiramiz. Tayyorlaş muddati — {{days}} kun.',
+  },
+  footer: {
+    about: 'Pavlav Studio — qölda yasalgan buyumlar studiyasi. Asrab, keyingi avlodga topşirgingiz keladigan narsalarni yaratamiz.',
+    navHeading: 'Sayt',
+    navLabel: 'Navigatsiya',
+    navGoats: 'Eçkiçalar',
+    navPreorder: 'Oldindan buyurtma',
+    navWrite: 'Bizga yozing',
+    contactsHeading: 'Aloqa',
+    channelHint: 'kanal',
+    botHint: 'buyurtma boti',
+    phone: '[TELEFON]',
+    city: '[ŞAHAR]',
+    rights: '© {{year}} Pavlav Studio. Barça huquqlar himoyalangan.',
+    legal: 'Özini özi band qilgan şaxs, Özbekiston Respublikasi: [F.I.Ş.] · STIR [RAQAM]',
+  },
+  mobileCta: 'Eçkiçani bron qiliş',
+}
+
+export default landing
