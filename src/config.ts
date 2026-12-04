@@ -21,7 +21,7 @@ const goats: Goat[] = [
 
 export const config = {
   // true — сайт закрыт: на любой странице показывается только заглушка «Скоро открытие»
-  comingSoon: false,
+  comingSoon: true,
 
   botUsername: 'pavlav_studio_bot', // Telegram-бот для предзаказа (без @)
   channelUsername: 'pavlav_studio', // Telegram-канал (без @)
