@@ -25,7 +25,7 @@ export function Soon() {
         </p>
         <div className="mt-1.5 flex w-full flex-col items-center gap-3.5">
           <Button
-            href={`${links.bot}?start=preorder`}
+            href={links.channel}
             target="_blank"
             rel="noopener"
             className="min-h-[58px] w-full max-w-[340px]"
@@ -37,7 +37,7 @@ export function Soon() {
             <a className={social} href={links.instagram} target="_blank" rel="noopener" aria-label="Instagram">
               <InstagramIcon size={22} />
             </a>
-            <a className={social} href={links.bot} target="_blank" rel="noopener" aria-label="Telegram">
+            <a className={social} href={links.channel} target="_blank" rel="noopener" aria-label="Telegram">
               <TelegramIcon size={22} />
             </a>
           </div>
