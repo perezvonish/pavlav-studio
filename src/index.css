@@ -1,0 +1,74 @@
+@import 'tailwindcss';
+
+/* ---------- Шрифт Gilroy (400–800) ---------- */
+@font-face { font-family: 'Gilroy'; src: url('/fonts/gilroy-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gilroy'; src: url('/fonts/gilroy-medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Gilroy'; src: url('/fonts/gilroy-semibold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Gilroy'; src: url('/fonts/gilroy-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Gilroy'; src: url('/fonts/gilroy-extrabold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+/* ---------- Дизайн-токены ---------- */
+@theme {
+  /* Брейкпоинты макета: max-sm = телефон (≤640), max-md = планшет (≤900) */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 901px;
+
+  /* Палитра бренда */
+  --color-cream: #f3e3ce;
+  --color-cream-light: #fbf2e6;
+  --color-cherry: #992c25;
+  --color-cherry-dark: #7a221d;
+  --color-rose: #e7a098;
+  --color-mustard: #f0bf5a;
+  --color-blue-grey: #a9b1c2;
+  --color-olive: #716938;
+
+  /* Служебные (в палитре бренда тёмного нет) */
+  --color-ink: #3d2b22;
+  --color-ink-muted: #6b5a4a;
+  --color-line: #dcc6aa;
+  --color-line-strong: #d3b796;
+  --color-disabled: #e8d6bf;
+
+  /* Пастельные заливки под фото козочек (заглушки) */
+  --color-tint-blueberry: #dde0e8;
+  --color-tint-blueberry-line: #a9b1c2;
+  --color-tint-matcha: #dedbc2;
+  --color-tint-matcha-line: #a49e70;
+  --color-tint-strawberry: #f2d3cd;
+  --color-tint-strawberry-line: #e7a098;
+  --color-tint-hero: #ebcfc3;
+  --color-tint-hero-line: #d3a99c;
+
+  --font-sans: 'Gilroy', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --container-page: 1440px;
+  --spacing-gutter: clamp(16px, 5vw, 80px);
+}
+
+/* ---------- База ---------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    line-height: normal; /* как в макете; preflight ставит 1.5 */
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+}
+
+/* ---------- Повторяющиеся элементы ---------- */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Фестон-кромка под шапкой */
+@utility scallop {
+  height: 24px;
+  border-top: 6px solid var(--color-rose);
+  background: radial-gradient(circle at 16px 0, var(--color-rose) 15px, transparent 16px) 0 0 / 32px 18px repeat-x;
+}
