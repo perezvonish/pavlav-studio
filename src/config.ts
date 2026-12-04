@@ -25,7 +25,7 @@ export const config = {
 
   botUsername: 'pavlav_studio_bot', // Telegram-бот для предзаказа (без @)
   channelUsername: 'pavlav_studio', // Telegram-канал (без @)
-  instagramUsername: 'pavlav.studio',
+  instagramUsername: 'pavlav.st',
 
   pricePerGoat: 550_000, // сум
   prepaymentShare: 0.5, // 50%
