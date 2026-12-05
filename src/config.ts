@@ -20,6 +20,9 @@ export const config = {
   siteUrl: 'https://pavlav.studio',
   siteName: 'Pavlav Studio',
 
+  // Тег Google (Аналитика) — только в собранном сайте, не в npm run dev. Пустая строка — без счётчика
+  googleTagId: 'GTM-PMLHHFX5',
+
   botUsername: 'pavlav_studio_bot', // Telegram-бот для предзаказа (без @)
   channelUsername: 'pavlav_studio', // Telegram-канал (без @)
   instagramUsername: 'pavlav.st',
