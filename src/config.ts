@@ -14,7 +14,11 @@ const goats: Goat[] = [{ id: 'b' }, { id: 'm' }, { id: 's' }]
 
 export const config = {
   // true — сайт закрыт: на любой странице показывается только заглушка «Скоро открытие»
-  comingSoon: false,
+  comingSoon: true,
+
+  // Адрес сайта без слеша в конце — для canonical, hreflang, sitemap и превью в соцсетях
+  siteUrl: 'https://pavlav.studio',
+  siteName: 'Pavlav Studio',
 
   botUsername: 'pavlav_studio_bot', // Telegram-бот для предзаказа (без @)
   channelUsername: 'pavlav_studio', // Telegram-канал (без @)

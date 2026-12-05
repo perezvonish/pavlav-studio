@@ -8,7 +8,7 @@ const heading = 'text-[13px] font-bold tracking-[.16em] text-mustard uppercase'
 const link = 'font-semibold text-cream no-underline hover:underline'
 const contact = `${link} inline-flex items-center gap-2.5`
 const hint = 'font-normal opacity-80'
-const year = new Date().getFullYear()
+const year = __BUILD_YEAR__ // год сборки: одинаков в готовом HTML и в браузере
 
 export function Footer() {
   const { t } = useLocale()

@@ -1,10 +1,8 @@
-// Подключает тексты лендинга. Импортируется только из pages/Landing.tsx,
-// поэтому при comingSoon: true вместе с лендингом не попадает в сборку.
-import i18n from '.'
+// Тексты лендинга. Импортируются только вместе с лендингом,
+// поэтому при comingSoon: true не попадают в сборку.
+import type { Language } from '.'
 import en from './locales/en/landing'
 import ru from './locales/ru/landing'
 import uz from './locales/uz/landing'
 
-for (const [lng, dict] of Object.entries({ ru, uz, en })) {
-  i18n.addResourceBundle(lng, 'translation', dict, true, true)
-}
+export const landingResources: Record<Language, object> = { ru, uz, en }

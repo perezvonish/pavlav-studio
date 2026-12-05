@@ -37,17 +37,20 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 function Timer() {
   const { t } = useLocale()
-  const { days, hours, minutes, seconds, done } = useCountdown(config.newYearAt)
+  const left = useCountdown(config.newYearAt)
 
-  if (done) {
+  if (left?.done) {
     return <p className="mt-2 text-[24px] font-extrabold text-cherry">{t('timer.done')}</p>
   }
 
+  // В готовом HTML (до запуска скрипта) — прочерки вместо цифр
+  const { days = 0, hours = 0, minutes = 0, seconds = 0 } = left ?? {}
+  const show = (s: string) => (left ? s : '–')
   const cells = [
-    { value: String(days), label: t('timer.days', { count: days }) },
-    { value: pad(hours), label: t('timer.hours', { count: hours }) },
-    { value: pad(minutes), label: t('timer.minutes', { count: minutes }) },
-    { value: pad(seconds), label: t('timer.seconds', { count: seconds }) },
+    { value: show(String(days)), label: t('timer.days', { count: days }) },
+    { value: show(pad(hours)), label: t('timer.hours', { count: hours }) },
+    { value: show(pad(minutes)), label: t('timer.minutes', { count: minutes }) },
+    { value: show(pad(seconds)), label: t('timer.seconds', { count: seconds }) },
   ]
 
   return (

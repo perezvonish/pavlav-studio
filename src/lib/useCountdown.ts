@@ -19,16 +19,24 @@ function compute(target: number): Countdown {
   }
 }
 
-/** Обратный отсчёт до ISO-даты, обновление раз в секунду */
-export function useCountdown(iso: string): Countdown {
+/**
+ * Обратный отсчёт до ISO-даты, обновление раз в секунду.
+ * До монтирования возвращает null: страница пререндерится при сборке, и время сборки
+ * не должно попасть в HTML (иначе разойдётся с первым рендером в браузере).
+ */
+export function useCountdown(iso: string): Countdown | null {
   const target = Date.parse(iso)
-  const [state, setState] = useState(() => compute(target))
+  const [state, setState] = useState<Countdown | null>(null)
 
   useEffect(() => {
-    if (state.done) return
-    const id = setInterval(() => setState(compute(target)), 1000)
-    return () => clearInterval(id)
-  }, [target, state.done])
+    const tick = () => setState(compute(target))
+    const first = setTimeout(tick, 0)
+    const id = setInterval(tick, 1000)
+    return () => {
+      clearTimeout(first)
+      clearInterval(id)
+    }
+  }, [target])
 
   return state
 }

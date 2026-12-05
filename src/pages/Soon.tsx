@@ -4,7 +4,7 @@ import { InstagramIcon, TelegramIcon } from '../components/icons'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { Button } from '../components/ui'
 import { links } from '../config'
-import { useDocumentMeta, useLocale } from '../i18n/hooks'
+import { useLocale } from '../i18n/hooks'
 
 const social =
   'flex size-[52px] items-center justify-center rounded-full border-2 border-cherry text-cherry hover:bg-cherry hover:text-cream'
@@ -12,7 +12,6 @@ const social =
 /** Заглушка «скоро открытие» — показывается вместо сайта до запуска */
 export function Soon() {
   const { t } = useLocale()
-  useDocumentMeta(t('meta.soonTitle'), t('meta.soonDescription'))
 
   return (
     <div
