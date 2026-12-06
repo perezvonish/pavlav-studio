@@ -1,6 +1,7 @@
 import { createInstance, type i18n as I18n, type Resource } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-// Здесь только общие тексты и заглушка; тексты лендинга лежат в ./landing.ts и подключаются вместе с ним
+// Здесь общие тексты (шапка юр. страниц, футер, плашка cookie, заглушка); тексты лендинга лежат в ./landing.ts
+// и подключаются только вместе с ним, тексты документов — в src/legal/
 import en from './locales/en/base'
 import ru from './locales/ru/base'
 import uz from './locales/uz/base'
@@ -12,17 +13,12 @@ export const defaultLanguage: Language = 'ru'
 /** Ключ localStorage, где хранится язык, выбранный переключателем (читает и скрипт в index.html) */
 export const LANGUAGE_STORAGE_KEY = 'pavlav-lang'
 
-/** Адрес страницы каждого языка: русский — корень, остальные — /uz/, /en/ */
-export const languagePath: Record<Language, string> = { ru: '/', uz: '/uz/', en: '/en/' }
+/** Префикс адресов языка: русский — корень, остальные — /uz/, /en/ */
+export const languagePrefix: Record<Language, string> = { ru: '/', uz: '/uz/', en: '/en/' }
 
 /** Строка → поддерживаемый язык (иначе русский) */
 export function toLanguage(value: string | undefined): Language {
   return languages.find((l) => l === value) ?? defaultLanguage
-}
-
-/** Язык по адресу страницы */
-export function languageFromPath(pathname: string): Language {
-  return toLanguage(pathname.split('/')[1])
 }
 
 /** Локаль для форматирования чисел: в Узбекистане разряды отделяют пробелом (550 000), как в русском */
@@ -30,6 +26,9 @@ export const numberLocale: Record<Language, string> = { ru: 'ru-RU', uz: 'ru-RU'
 
 /** Для og:locale */
 export const ogLocale: Record<Language, string> = { ru: 'ru_RU', uz: 'uz_UZ', en: 'en_US' }
+
+/** Название языка на нём самом — в переключателе */
+export const nativeLanguageName: Record<Language, string> = { ru: 'Русский', uz: 'Özbekça', en: 'English' }
 
 const baseResources = { ru, uz, en }
 
@@ -49,7 +48,7 @@ export function createI18n(lng: Language, extra?: Record<Language, object>): I18
     fallbackLng: defaultLanguage,
     initAsync: false,
     interpolation: { escapeValue: false },
-    // Пустая строка в словаре — осознанно пусто (напр. верхняя строка штампа), а не «нет перевода»
+    // Пустая строка в словаре — осознанно пусто, а не «нет перевода»
     returnEmptyString: true,
   })
 

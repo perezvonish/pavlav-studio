@@ -21,8 +21,7 @@
   --color-cherry-dark: #7a221d;
   --color-rose: #e7a098;
   --color-mustard: #f0bf5a;
-  --color-blue-grey: #a9b1c2;
-  --color-olive: #716938;
+  --color-beige: #ead5bc;
 
   /* Служебные (в палитре бренда тёмного нет) */
   --color-ink: #3d2b22;
@@ -31,15 +30,10 @@
   --color-line-strong: #d3b796;
   --color-disabled: #e8d6bf;
 
-  /* Пастельные заливки под фото козочек (заглушки) */
-  --color-tint-blueberry: #dde0e8;
-  --color-tint-blueberry-line: #a9b1c2;
-  --color-tint-matcha: #dedbc2;
-  --color-tint-matcha-line: #a49e70;
-  --color-tint-strawberry: #f2d3cd;
-  --color-tint-strawberry-line: #e7a098;
-  --color-tint-hero: #ebcfc3;
-  --color-tint-hero-line: #d3a99c;
+  /* Цвета козочек — их имена в тексте */
+  --color-blueberry: #4a6fb0;
+  --color-matcha: #6b6a2e;
+  --color-strawberry: #c0433c;
 
   --font-sans: 'Gilroy', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -71,4 +65,21 @@
   height: 24px;
   border-top: 6px solid var(--color-rose);
   background: radial-gradient(circle at 16px 0, var(--color-rose) 15px, transparent 16px) 0 0 / 32px 18px repeat-x;
+}
+
+/* Полоска прогресса в карточке «сторис» — длина цикла видео 12,4 с */
+@keyframes story-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+@utility animate-story-bar {
+  animation: story-bar 12.4s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: 100%;
+  }
 }

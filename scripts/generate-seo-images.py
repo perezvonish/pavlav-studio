@@ -3,7 +3,7 @@
 Запуск (нужен Pillow):  python scripts/generate-seo-images.py
 Результат коммитится — при сборке сайта скрипт не нужен.
 
-  og-image.jpg          1200×630 — превью ссылки в Telegram, Instagram, Facebook (og:image)
+  og-image.jpg          1200×630 — превью ссылки в Telegram, Instagram, Facebook (og:image): логотип + фото козочек
   favicon.ico           16/32/48 — вкладка браузера
   favicon-32.png        32×32
   apple-touch-icon.png  180×180 — иконка на экране iPhone
@@ -12,7 +12,7 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "src" / "assets" / "img"
@@ -28,24 +28,17 @@ def fit(logo: Image.Image, width: int) -> Image.Image:
 
 
 def og_image() -> None:
+    """Слева логотип на креме, справа фото трёх козочек с первого экрана."""
     w, h = 1200, 630
-    texture = Image.open(IMG / "textures" / "waves.jpg").convert("RGB")
-    side = max(w, h)
-    bg = texture.resize((side, side), Image.LANCZOS).crop((0, (side - h) // 2, w, (side - h) // 2 + h))
+    canvas = Image.new("RGB", (w, h), CREAM)
 
-    # Кремовая карточка с мягкой тенью, как на заглушке «Скоро открытие»
-    cw, ch, r = 640, 430, 36
-    x0, y0 = (w - cw) // 2, (h - ch) // 2
-    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((x0, y0 + 14, x0 + cw, y0 + ch + 14), r, fill=(61, 43, 34, 90))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(22))
-    canvas = Image.alpha_composite(bg.convert("RGBA"), shadow)
-    ImageDraw.Draw(canvas).rounded_rectangle((x0, y0, x0 + cw, y0 + ch), r, fill=CREAM + (255,))
+    photo = Image.open(IMG / "hero-fanfare-960.webp").convert("RGB")
+    photo = fit(photo, 600)  # 600×800
+    canvas.paste(photo.crop((0, 150, 600, 150 + h)), (600, 0))
 
-    logo = fit(Image.open(IMG / "logo-red.png").convert("RGBA"), 440)
-    canvas.alpha_composite(logo, ((w - logo.width) // 2, (h - logo.height) // 2))
-    canvas.convert("RGB").save(PUBLIC / "og-image.jpg", quality=88, optimize=True, progressive=True)
-
+    logo = fit(Image.open(IMG / "logo-red.png").convert("RGBA"), 380)
+    canvas.paste(logo, (110, (h - logo.height) // 2), logo)
+    canvas.save(PUBLIC / "og-image.jpg", quality=88, optimize=True, progressive=True)
 
 def icon(size: int, *, rounded: bool) -> Image.Image:
     """Кремовый логотип на вишнёвом фоне — читается даже в 16 px."""

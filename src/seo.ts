@@ -1,10 +1,13 @@
 // SEO-теги <head> для пререндера (scripts/prerender.mjs → src/entry-server.tsx):
 // title, description, canonical, hreflang, robots, Open Graph, Twitter, JSON-LD, плюс robots.txt и sitemap.xml.
 import type { i18n as I18n } from 'i18next'
-import { config, links } from './config'
-import { languagePath, languages, ogLocale, type Language } from './i18n'
+import { config, goatIds, links } from './config'
+import { languages, ogLocale, type Language } from './i18n'
+import { goatMedia } from './lib/media'
+import { pagePath, type PageId } from './routes'
 
-export type PageKind = 'landing' | 'soon'
+/** Что отрисовано: лендинг, заглушка или юридический документ */
+export type PageKind = 'landing' | 'soon' | 'legal'
 
 const site = config.siteUrl
 const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${site}${path}`)
@@ -22,22 +25,20 @@ const meta = (attr: 'name' | 'property', key: string, content: string | number) 
 const jsonLd = (data: unknown) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 
-/** Заглушки вида «[Короткое описание…]» в разметку для поисковиков не отдаём */
-const real = (s: string) => (s.trim().startsWith('[') ? undefined : s)
-
 interface HeadOptions {
   i18n: I18n
   lng: Language
-  page: PageKind
+  page: PageId
+  kind: PageKind
+  title: string
+  description: string
   /** Страница не должна индексироваться (404, заглушка) */
   noindex?: boolean
 }
 
-export function buildHead({ i18n, lng, page, noindex }: HeadOptions): string {
-  const t = i18n.t
-  const title = page === 'landing' ? t('meta.title') : t('meta.soonTitle')
-  const description = page === 'landing' ? t('meta.description') : t('meta.soonDescription')
-  const url = absolute(languagePath[lng])
+export function buildHead(options: HeadOptions): string {
+  const { lng, page, title, description, noindex } = options
+  const url = absolute(pagePath(lng, page))
 
   const tags = [
     `<title>${esc(title)}</title>`,
@@ -46,8 +47,8 @@ export function buildHead({ i18n, lng, page, noindex }: HeadOptions): string {
       ? meta('name', 'robots', 'noindex, follow')
       : meta('name', 'robots', 'index, follow, max-image-preview:large'),
     `<link rel="canonical" href="${esc(url)}" />`,
-    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(absolute(languagePath[l]))}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${esc(absolute(languagePath.ru))}" />`,
+    ...languages.map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(absolute(pagePath(l, page)))}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${esc(absolute(pagePath('ru', page)))}" />`,
 
     // Open Graph — превью в Telegram, Instagram, Facebook, WhatsApp
     meta('property', 'og:type', 'website'),
@@ -69,20 +70,13 @@ export function buildHead({ i18n, lng, page, noindex }: HeadOptions): string {
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', ogImage.url),
 
-    jsonLd(structuredData({ i18n, lng, page, title, description, url })),
+    jsonLd(structuredData({ ...options, url })),
   ]
   return tags.join('\n    ')
 }
 
 /** Schema.org: организация, сайт, страница и (на лендинге) козочки как товары с предзаказом */
-function structuredData({
-  i18n,
-  lng,
-  page,
-  title,
-  description,
-  url,
-}: HeadOptions & { title: string; description: string; url: string }) {
+function structuredData({ i18n, lng, kind, title, description, url }: HeadOptions & { url: string }) {
   const t = i18n.t
   const org = {
     '@type': 'Organization',
@@ -90,6 +84,7 @@ function structuredData({
     name: config.siteName,
     url: `${site}/`,
     logo: `${site}/icon-512.png`,
+    telephone: config.phone,
     sameAs: [links.channel, links.instagram],
   }
   const website = {
@@ -111,13 +106,13 @@ function structuredData({
     about: { '@id': org['@id'] },
   }
   const products =
-    page === 'landing'
-      ? config.goats.map((g) => ({
+    kind === 'landing'
+      ? goatIds.map((id) => ({
           '@type': 'Product',
-          '@id': `${url}#goat-${g.id}`,
-          name: t(`goats.items.${g.id}.name`),
-          description: real(t(`goats.items.${g.id}.description`)),
-          image: g.photo ? absolute(g.photo) : undefined,
+          '@id': `${url}#goat-${id}`,
+          name: t(`goats.items.${id}.name`),
+          description: t(`goats.items.${id}.description`),
+          image: Object.values(goatMedia[id].photos).map((p) => absolute(p.src)),
           brand: { '@type': 'Brand', name: config.siteName },
           offers: {
             '@type': 'Offer',
@@ -133,9 +128,6 @@ function structuredData({
   return { '@context': 'https://schema.org', '@graph': [org, website, webpage, ...products] }
 }
 
-/** Страницы сайта для sitemap.xml */
-export const sitemapPages = languages.map((l) => languagePath[l])
-
 export function robotsTxt(): string {
   // Заглушку не прячем от роботов: noindex в её <head> работает, только если страницу можно прочитать
   const lines = ['User-agent: *', 'Allow: /']
@@ -143,17 +135,23 @@ export function robotsTxt(): string {
   return lines.join('\n') + '\n'
 }
 
-export function sitemapXml(lastmod: string): string {
-  const alternates = [
-    ...languages.map((l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absolute(languagePath[l])}" />`),
-    `    <xhtml:link rel="alternate" hreflang="x-default" href="${absolute(languagePath.ru)}" />`,
-  ].join('\n')
-  const urls = sitemapPages
-    .map((p) => `  <url>\n    <loc>${absolute(p)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates}\n  </url>`)
-    .join('\n')
+/** sitemap.xml: все страницы всех языков, у каждой — ссылки на её языковые версии */
+export function sitemapXml(pages: PageId[], lastmod: string): string {
+  const urls = pages.flatMap((page) => {
+    const alternates = [
+      ...languages.map(
+        (l) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${absolute(pagePath(l, page))}" />`,
+      ),
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${absolute(pagePath('ru', page))}" />`,
+    ].join('\n')
+    return languages.map(
+      (l) =>
+        `  <url>\n    <loc>${absolute(pagePath(l, page))}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates}\n  </url>`,
+    )
+  })
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls}
+${urls.join('\n')}
 </urlset>
 `
 }
