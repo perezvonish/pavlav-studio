@@ -8,7 +8,7 @@ export const goatIds: GoatId[] = ['b', 'm', 's']
 
 export const config = {
   // true — сайт закрыт: вместо лендинга заглушка «Скоро открытие» (юридические страницы остаются)
-  comingSoon: true,
+  comingSoon: false,
 
   // Адрес сайта без слеша в конце — для canonical, hreflang, sitemap и превью в соцсетях
   siteUrl: 'https://pavlav.studio',
